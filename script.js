@@ -1,821 +1,479 @@
 
 const input = document.getElementById("userInput");
-const sendButton = document.getElementById("sendButton");
+const sendButton = document.querySelector("button[onclick='sendMessage()']");
 const messages = document.getElementById("messages");
 const welcome = document.getElementById("welcome");
 
 let lastTopic = null;
-let lastQuestion = "";
-let lastAnswer = "";
+
+const slang = {
+    peak: "PEAK! ABSOLUTE CINEMA. 🔥",
+    tuff: "THAT'S TUFF! 💯",
+    cool: "That's actually cool! 😎",
+    fire: "STRAIGHT FIRE! 🔥",
+    w: "MASSIVE W! 🏆",
+    goated: "GOATED! 🐐",
+    mid: "A little mid, not gonna lie. 😭",
+    cooked: "WE'RE COOKED. 💀",
+    insane: "THAT'S INSANE! 🔥",
+    based: "BASED! 💯",
+    awesome: "That's awesome! ✨",
+    sick: "THAT'S SICK! 🔥",
+    crazy: "ABSOLUTELY CRAZY. 🤯",
+    real: "REAL. 💯",
+    ez: "EZZZZ! 🏆",
+    gg: "GG! WELL PLAYED! 🎮",
+    lol: "LOL 😭",
+    bruh: "BRUHHH 💀",
+    rip: "RIP. 😔",
+    nice: "NICE! ✨",
+    perfect: "PERFECT! 💯",
+    beautiful: "BEAUTIFUL! ✨",
+    amazing: "AMAZING! 🔥"
+};
 
 const topics = [
 {
-name: "Move Trigger",
-keys: ["move trigger", "move triggers"],
-answer: `MOVE TRIGGER
-
-The Move Trigger moves objects assigned to a specific Target Group ID.
-
-HOW IT WORKS:
-It changes the position of selected objects along the X and Y axes. You can move objects horizontally, vertically or in both directions.
-
-MAIN SETTINGS:
-• Target Group ID: Selects which objects will move.
-• Move X: Controls horizontal movement.
-• Move Y: Controls vertical movement.
-• Duration: Determines how long the movement takes.
-• Easing: Controls acceleration and deceleration.
-• Spawn Triggered: Allows activation through a Spawn Trigger.
-• Multi Trigger: Allows repeated activation where supported.
-
-EASING:
-Easing changes how movement progresses over time. For example, Ease In starts slowly, while Ease Out finishes slowly.
-
-EXAMPLES:
-• Moving platforms.
-• Animated backgrounds.
-• Moving decorations.
-• Sliding doors.
-• Objects following a visual sequence.
-
-TIPS:
-Use different durations and easing settings to create natural animations. Remember that objects need the correct Group ID to be affected.`
+keys:["move trigger","move"],
+name:"Move Trigger",
+answer:"The Move Trigger moves selected groups. You can control X and Y movement, duration, easing, and target groups."
 },
 {
-name: "Rotate Trigger",
-keys: ["rotate trigger", "rotate triggers", "rotation trigger", "rotate block"],
-answer: `ROTATE TRIGGER
-
-The Rotate Trigger rotates objects assigned to a Target Group ID.
-
-HOW IT WORKS:
-It rotates selected objects around a center point. The center can be defined using a Center Group ID.
-
-MAIN SETTINGS:
-• Target Group ID: Selects the objects to rotate.
-• Center Group ID: Defines the center of rotation.
-• Degrees: Determines the rotation angle.
-• Duration: Controls how long the rotation takes.
-• Easing: Changes the rotation's acceleration and deceleration.
-• Spawn Triggered: Allows activation through a Spawn Trigger.
-
-ROTATION:
-Positive and negative angles can produce rotation in different directions. The rotation amount determines how far the objects turn.
-
-EXAMPLES:
-• Rotating gears.
-• Spinning decorations.
-• Mechanical structures.
-• Animated symbols.
-• Rotating platforms.
-
-TIPS:
-Use a suitable Center Group ID to control the rotation point. Experiment with different angles and durations to create smooth mechanical animations.`
+keys:["rotate trigger","rotate"],
+name:"Rotate Trigger",
+answer:"The Rotate Trigger rotates selected groups around a center point. You can set the angle, duration, direction, and easing."
 },
 {
-name: "Alpha Trigger",
-keys: ["alpha trigger", "alpha triggers"],
-answer: `ALPHA TRIGGER
-
-The Alpha Trigger controls the transparency of objects.
-
-HOW IT WORKS:
-It changes the opacity of objects assigned to a Target Group ID. This allows objects to appear, disappear or become partially transparent.
-
-MAIN SETTINGS:
-• Target Group ID: Selects which objects are affected.
-• Opacity: Sets the final transparency value.
-• Duration: Determines how long the transition takes.
-• Spawn Triggered: Allows activation through a Spawn Trigger.
-
-OPACITY VALUES:
-• 1.00 = Fully visible.
-• 0.75 = Mostly visible.
-• 0.50 = Half transparent.
-• 0.25 = Mostly transparent.
-• 0.00 = Fully invisible.
-
-EXAMPLES:
-• Fading decorations.
-• Disappearing objects.
-• Smooth scene transitions.
-• Hidden structures.
-• Atmospheric effects.
-
-TIPS:
-Use different durations to create smooth fades. Remember that making an object invisible does not necessarily disable its collision or gameplay interaction.`
+keys:["scale trigger","scale"],
+name:"Scale Trigger",
+answer:"The Scale Trigger changes the size of selected groups. You can adjust X scale, Y scale, duration, and easing."
 },
 {
-name: "Stop Trigger",
-keys: ["stop trigger", "stop triggers"],
-answer: `STOP TRIGGER
-
-The Stop Trigger stops ongoing movement animations affecting a selected group of objects.
-
-HOW IT WORKS:
-It targets objects using a Target Group ID and stops their ongoing movement.
-
-MAIN SETTINGS:
-• Target Group ID: Selects the group whose movement should stop.
-• Spawn Triggered: Allows activation through a Spawn Trigger.
-
-WHAT DOES IT STOP?
-It is primarily used to stop movement controlled by Move Trigger animations. It does not automatically disable every other type of trigger or animation.
-
-EXAMPLES:
-• Stopping moving platforms.
-• Freezing animated decorations.
-• Stopping moving backgrounds.
-• Controlling mechanical animations.
-
-TIPS:
-Combine Stop Triggers with Move Triggers to control when objects start and stop moving. Test the order of trigger activation carefully.`
+keys:["alpha trigger","alpha"],
+name:"Alpha Trigger",
+answer:"The Alpha Trigger changes the opacity of objects. Set the target opacity and duration to create fade effects."
 },
 {
-name: "Color Trigger",
-keys: ["color trigger", "color triggers", "colour trigger", "colour triggers"],
-answer: `COLOR TRIGGER
-
-The Color Trigger changes the color of objects and color channels during gameplay.
-
-HOW IT WORKS:
-It changes a selected color channel or a group of objects assigned to a specific channel.
-
-MAIN SETTINGS:
-• Target Color: Selects the color channel to change.
-• Red: Controls the red color component.
-• Green: Controls the green color component.
-• Blue: Controls the blue color component.
-• Duration: Determines how long the color transition takes.
-• Opacity: Controls the strength of the color effect.
-• Blending: Controls how the color is applied.
-• Spawn Triggered: Allows activation through a Spawn Trigger.
-
-COLOR CHANNELS:
-Color channels allow multiple objects to share the same color. Changing the channel can update all connected objects.
-
-EXAMPLES:
-• Changing the level's atmosphere.
-• Background color transitions.
-• Neon decorations.
-• Color synchronization with music.
-• Changing the colors of structures.
-
-TIPS:
-Choose a consistent color palette. Use smooth transitions to make color changes feel natural.`
+keys:["toggle trigger","toggle"],
+name:"Toggle Trigger",
+answer:"The Toggle Trigger enables or disables objects belonging to selected groups."
 },
 {
-name: "Pulse Trigger",
-keys: ["pulse trigger", "pulse triggers"],
-answer: `PULSE TRIGGER
-
-The Pulse Trigger creates a temporary color effect on selected objects or color channels.
-
-HOW IT WORKS:
-It temporarily changes the color or brightness of a selected target. The effect can be synchronized with music or gameplay events.
-
-MAIN SETTINGS:
-• Target: Selects the color channel or group affected.
-• Target Color: Determines which color is used.
-• Fade In: Controls how quickly the pulse appears.
-• Hold: Determines how long the effect remains.
-• Fade Out: Controls how quickly the effect disappears.
-• Exclusive: Controls how the pulse interacts with other pulse effects.
-• Spawn Triggered: Allows activation through a Spawn Trigger.
-
-PULSE SEQUENCE:
-1. The pulse begins.
-2. The color or brightness changes.
-3. The effect remains visible during the hold.
-4. The effect fades away.
-
-EXAMPLES:
-• Flashing decorations.
-• Music synchronization.
-• Neon effects.
-• Background flashes.
-• Beat-based animations.
-
-TIPS:
-Use Pulse Triggers on important musical beats. Avoid excessive flashing and keep the effect comfortable to look at.`
+keys:["spawn trigger","spawn"],
+name:"Spawn Trigger",
+answer:"The Spawn Trigger activates other triggers. It is useful for chained effects and complex sequences."
 },
 {
-name: "Gameplay",
-keys: ["gameplay", "gp"],
-answer: `GAMEPLAY
-
-Good Geometry Dash gameplay should be readable, consistent and enjoyable.
-
-IMPORTANT ELEMENTS:
-• Timing: Jumps and movements should feel intentional.
-• Readability: Players should understand upcoming obstacles.
-• Consistency: Avoid sudden unexplained difficulty changes.
-• Sync: Connect gameplay to the music.
-• Transitions: Make gamemode changes understandable.
-
-TIPS:
-Test your level regularly and ask other players for feedback.`
+keys:["stop trigger","stop"],
+name:"Stop Trigger",
+answer:"The Stop Trigger stops selected groups or trigger-related actions."
 },
 {
-name: "Decoration",
-keys: ["decoration", "deco", "decorating", "art style"],
-answer: `DECORATION
-
-Good decoration uses consistent shapes, colors and visual elements.
-
-IMPORTANT ELEMENTS:
-• Color palette: Choose a limited set of colors.
-• Block design: Create recognizable structures.
-• Glow: Use glow to add depth.
-• Outlines: Help separate objects.
-• Background: Add atmosphere without distracting from gameplay.
-• Details: Use details to support the main design.
-
-TIPS:
-Keep the entire level visually consistent. More objects do not automatically mean better decoration.`
+keys:["pulse trigger","pulse"],
+name:"Pulse Trigger",
+answer:"The Pulse Trigger creates a temporary color pulse. You can customize the color, fade in, hold, and fade out."
 },
 {
-name: "Glow",
-keys: ["glow", "glowing"],
-answer: `GLOW
-
-Glow creates a soft light effect around objects.
-
-HOW TO USE IT:
-• Use different glow sizes.
-• Adjust opacity.
-• Combine glow with outlines.
-• Use contrasting colors.
-• Avoid covering important gameplay elements.
-
-Glow works especially well in neon, futuristic and atmospheric levels.`
+keys:["color trigger","color"],
+name:"Color Trigger",
+answer:"The Color Trigger changes object colors. You can choose a color channel, blending, duration, and target color."
 },
 {
-name: "Wave",
-keys: ["wave"],
-answer: `WAVE GAMEMODE
-
-Wave gameplay uses diagonal movement controlled by holding and releasing.
-
-IMPORTANT ELEMENTS:
-• Corridor readability.
-• Consistent obstacle spacing.
-• Smooth transitions.
-• Balanced difficulty.
-• Clear visual decoration.
-
-TIPS:
-Alternate between tighter and wider sections to create variety.`
+keys:["follow player trigger","follow player"],
+name:"Follow Player Trigger",
+answer:"The Follow Player Trigger makes selected objects follow the player. You can adjust the X and Y following behavior."
 },
 {
-name: "Ship",
-keys: ["ship", "spaceship"],
-answer: `SHIP GAMEMODE
-
-The Ship moves vertically depending on whether the player holds or releases.
-
-IMPORTANT ELEMENTS:
-• Flight control.
-• Ceiling and floor spacing.
-• Speed changes.
-• Gravity transitions.
-• Consistent movement patterns.
-
-TIPS:
-Make corridors readable and avoid sudden unfair changes in spacing.`
+keys:["follow trigger","follow"],
+name:"Follow Trigger",
+answer:"The Follow Trigger makes one group follow another group with adjustable movement and duration."
 },
 {
-name: "Cube",
-keys: ["cube"],
-answer: `CUBE GAMEMODE
-
-The Cube is the classic Geometry Dash gamemode.
-
-IMPORTANT ELEMENTS:
-• Jump timing.
-• Orb placement.
-• Platform spacing.
-• Spike patterns.
-• Landing accuracy.
-
-TIPS:
-Use music rhythm to make jumps feel natural.`
+keys:["shake trigger","shake"],
+name:"Shake Trigger",
+answer:"The Shake Trigger creates camera or object shaking effects. Adjust strength, duration, and frequency."
 },
 {
-name: "Robot",
-keys: ["robot"],
-answer: `ROBOT GAMEMODE
-
-The Robot can perform jumps with different heights depending on how long the player holds.
-
-IMPORTANT ELEMENTS:
-• Jump duration.
-• Platform spacing.
-• Timing.
-• Landing positions.
-
-TIPS:
-Use different jump heights to create interesting gameplay patterns.`
+keys:["animate trigger","animate"],
+name:"Animate Trigger",
+answer:"The Animate Trigger plays animations on supported objects and groups."
 },
 {
-name: "Spider",
-keys: ["spider"],
-answer: `SPIDER GAMEMODE
-
-The Spider instantly switches between the floor and ceiling when activated.
-
-IMPORTANT ELEMENTS:
-• Clear surfaces.
-• Teleport timing.
-• Obstacle placement.
-• Gravity transitions.
-
-TIPS:
-Make sure players can understand where the Spider will land.`
+keys:["touch trigger","touch"],
+name:"Touch Trigger",
+answer:"The Touch Trigger activates when the player touches a configured object. It can be used for interactive effects."
 },
 {
-name: "Ball",
-keys: ["ball"],
-answer: `BALL GAMEMODE
-
-The Ball switches gravity when activated.
-
-IMPORTANT ELEMENTS:
-• Gravity switching.
-• Platform positioning.
-• Timing.
-• Alternating surfaces.
-
-TIPS:
-Use clear visual patterns to help players understand each gravity change.`
+keys:["collision trigger","collision"],
+name:"Collision Trigger",
+answer:"The Collision Trigger detects collisions between configured groups and can activate other effects."
 },
 {
-name: "UFO",
-keys: ["ufo"],
-answer: `UFO GAMEMODE
-
-The UFO performs separate jumps when activated in the air.
-
-IMPORTANT ELEMENTS:
-• Jump timing.
-• Vertical spacing.
-• Orb placement.
-• Consistent obstacle patterns.
-
-TIPS:
-Use different jump sequences to create variety.`
+keys:["count trigger","count"],
+name:"Count Trigger",
+answer:"The Count Trigger checks the number of items or objects matching its conditions."
 },
 {
-name: "Swing",
-keys: ["swing", "swingcopter"],
-answer: `SWING GAMEMODE
-
-The Swing changes its direction of movement when activated.
-
-IMPORTANT ELEMENTS:
-• Direction changes.
-• Corridor spacing.
-• Timing.
-• Consistent transitions.
-
-TIPS:
-Make direction changes readable and avoid unnecessary visual clutter.`
+keys:["pickup trigger","pickup"],
+name:"Pickup Trigger",
+answer:"The Pickup Trigger allows objects or items to be collected and used in level logic."
 },
 {
-name: "Dual",
-keys: ["dual", "duals"],
-answer: `DUAL MODE
-
-Dual mode allows two icons to play simultaneously.
-
-IMPORTANT ELEMENTS:
-• Both gameplay paths.
-• Shared timing.
-• Gravity differences.
-• Readability.
-• Balanced difficulty.
-
-TIPS:
-Test both icons carefully. A section should be understandable from both perspectives.`
+keys:["instant count trigger","instant count"],
+name:"Instant Count Trigger",
+answer:"The Instant Count Trigger checks a count immediately instead of waiting for a delayed check."
 },
 {
-name: "Music",
-keys: ["music", "song", "songs"],
-answer: `MUSIC
-
-Music is an important part of Geometry Dash level design.
-
-TIPS:
-• Choose a song that matches the theme.
-• Identify strong beats.
-• Use quieter sections for transitions.
-• Synchronize important gameplay moments.
-• Avoid adding effects to every single beat.`
+keys:["item edit trigger","item edit"],
+name:"Item Edit Trigger",
+answer:"The Item Edit Trigger changes item values used by other triggers and level logic."
 },
 {
-name: "Sync",
-keys: ["sync", "synchronization", "synchronisation"],
-answer: `SYNC
-
-Synchronization connects gameplay and decoration to the music.
-
-You can synchronize:
-• Jumps.
-• Color changes.
-• Pulse effects.
-• Moving objects.
-• Rotations.
-• Camera movements.
-
-TIPS:
-Focus on important beats and musical changes.`
+keys:["camera trigger","camera"],
+name:"Camera Trigger",
+answer:"Camera triggers control camera behavior, including movement and other camera effects."
 },
 {
-name: "Demon Difficulties",
-keys: ["demon difficulty", "demon difficulties", "demon"],
-answer: `DEMON DIFFICULTIES
-
-Geometry Dash has five official Demon difficulty categories:
-
-1. Easy Demon
-2. Medium Demon
-3. Hard Demon
-4. Insane Demon
-5. Extreme Demon
-
-Difficulty depends on gameplay, timing, precision and consistency.`
+keys:["zoom trigger","zoom"],
+name:"Zoom Trigger",
+answer:"The Zoom Trigger changes the camera zoom level. You can create smooth zoom-ins and zoom-outs."
 },
 {
-name: "Rating",
-keys: ["rating", "rated", "rate", "star rate"],
-answer: `LEVEL RATING
-
-Level ratings recognize the quality of Geometry Dash creations.
-
-Important factors include:
-• Decoration.
-• Gameplay.
-• Originality.
-• Overall presentation.
-• Technical quality.
-
-A polished and consistent level is more likely to impress players.`
+keys:["offset trigger","offset"],
+name:"Offset Trigger",
+answer:"The Offset Trigger changes the camera offset to adjust what part of the level is visible."
 },
 {
-name: "Feature",
-keys: ["feature", "featured"],
-answer: `FEATURED LEVELS
-
-Featured is a recognition tier in Geometry Dash.
-
-Levels are recognized for their overall quality, presentation and creativity. Focus on originality and polish.`
+keys:["static trigger","static"],
+name:"Static Trigger",
+answer:"The Static Camera Trigger helps keep the camera in a fixed position or control its movement."
 },
 {
-name: "Epic",
-keys: ["epic rate", "epic"],
-answer: `EPIC RATING
-
-Epic is a higher level rating tier.
-
-It recognizes levels with particularly strong quality and presentation.`
+keys:["song trigger","song"],
+name:"Song Trigger",
+answer:"The Song Trigger controls music playback and song-related behavior in a level."
 },
 {
-name: "Legendary",
-keys: ["legendary"],
-answer: `LEGENDARY RATING
-
-Legendary is a prestigious rating tier in Geometry Dash.
-
-It recognizes exceptional levels with outstanding overall quality.`
+keys:["sfx trigger","sfx"],
+name:"SFX Trigger",
+answer:"The SFX Trigger plays sound effects. You can configure the sound and its playback settings."
 },
 {
-name: "Mythic",
-keys: ["mythic"],
-answer: `MYTHIC RATING
-
-Mythic is one of the highest rating tiers in Geometry Dash.
-
-It recognizes exceptionally impressive creations.`
+keys:["time trigger","time"],
+name:"Time Trigger",
+answer:"The Time Trigger is used for time-based level logic and effects."
 },
 {
-name: "Triggers",
-keys: ["triggers", "trigger"],
-answer: `TRIGGERS
-
-Triggers control different events and effects in Geometry Dash.
-
-Six basic triggers:
-
-1. Move Trigger: Moves objects.
-2. Rotate Trigger: Rotates objects.
-3. Alpha Trigger: Changes transparency.
-4. Stop Trigger: Stops movement.
-5. Color Trigger: Changes colors.
-6. Pulse Trigger: Creates temporary color effects.
-
-You can combine triggers to create complex level animations.`
+keys:["event trigger","event"],
+name:"Event Trigger",
+answer:"The Event Trigger works with events to activate actions when configured conditions are met."
 },
 {
-name: "Level Ideas",
-keys: ["level idea", "level ideas", "concept", "ideas"],
-answer: `LEVEL IDEA
-
-Create a futuristic city where abandoned machines slowly activate as the music builds up.
-
-Possible sections:
-• Intro: Quiet abandoned streets.
-• Build-up: Lights begin turning on.
-• Drop: The city becomes fully active.
-• Ending: The city transforms into a glowing futuristic landscape.`
+keys:["random trigger","random"],
+name:"Random Trigger",
+answer:"The Random Trigger selects between possible outcomes, making gameplay or effects less predictable."
 },
 {
-name: "Editor",
-keys: ["editor", "level editor", "building"],
-answer: `LEVEL EDITOR
-
-The Geometry Dash editor provides tools for building levels.
-
-Important concepts:
-• Groups.
-• Color channels.
-• Triggers.
-• Layers.
-• Object positioning.
-• Editor preview.
-
-Organize your objects and groups to make complicated projects easier to manage.`
+keys:["sequence trigger","sequence"],
+name:"Sequence Trigger",
+answer:"The Sequence Trigger runs configured actions in a particular order."
 },
 {
-name: "Groups",
-keys: ["group id", "group ids", "groups"],
-answer: `GROUP IDS
-
-Group IDs allow you to control multiple objects together.
-
-They are useful for:
-• Move Triggers.
-• Rotate Triggers.
-• Alpha Triggers.
-• Toggle Triggers.
-• Spawn Triggers.
-
-Assign groups carefully and avoid unnecessary ID confusion.`
+keys:["advanced follow trigger","advanced follow"],
+name:"Advanced Follow Trigger",
+answer:"The Advanced Follow Trigger provides more detailed control over how objects follow a target."
 },
 {
-name: "Background",
-keys: ["background", "bg"],
-answer: `BACKGROUND DESIGN
-
-A good background creates atmosphere without distracting from gameplay.
-
-Try using:
-• Gradients.
-• Layered structures.
-• Subtle movement.
-• Atmospheric glow.
-• Consistent colors.`
+keys:["gradient trigger","gradient"],
+name:"Gradient Trigger",
+answer:"The Gradient Trigger creates color gradients between configured colors and positions."
 },
 {
-name: "Block Design",
-keys: ["block design", "blocks"],
-answer: `BLOCK DESIGN
-
-Block design is an important part of Geometry Dash decoration.
-
-Consider:
-• Shapes.
-• Outlines.
-• Color contrast.
-• Repeated patterns.
-• Structural depth.
-
-Keep your block design consistent throughout the level.`
+keys:["shader trigger","shader"],
+name:"Shader Trigger",
+answer:"Shader effects change the visual appearance of the level. Available effects depend on the game version."
 },
 {
-name: "Pointercrate",
-keys: ["pointercrate"],
-answer: `POINTERCRATE
-
-Pointercrate is known for maintaining a Geometry Dash Demonlist.
-
-It tracks difficult levels and uses verification and ranking requirements to manage its list.`
+keys:["gameplay","gameplay ideas"],
+name:"Gameplay",
+answer:"Good gameplay should feel consistent, readable, and synced with the music. Avoid unfair transitions and random difficulty spikes."
 },
 {
-name: "Demonlist",
-keys: ["demonlist", "demon list"],
-answer: `DEMONLIST
-
-A Demonlist ranks difficult Geometry Dash levels according to its own rules.
-
-Different lists can have different ranking systems and requirements.`
+keys:["decoration","decorating","deco"],
+name:"Decoration",
+answer:"Good decoration uses a consistent color palette, clear shapes, readable structures, and effects that support the song."
 },
 {
-name: "Verification",
-keys: ["verification", "verifier", "verify"],
-answer: `VERIFICATION
-
-Verification confirms that a level can be completed legitimately.
-
-A verifier should provide credible proof of completion and follow the relevant community rules.`
+keys:["glow","glow effect"],
+name:"Glow",
+answer:"Glow can add depth and atmosphere. Use different glow intensities to separate foreground and background objects."
 },
 {
-name: "Practice Mode",
-keys: ["practice mode", "practice"],
-answer: `PRACTICE MODE
-
-Practice Mode allows players to learn a level using checkpoints.
-
-It is useful for understanding difficult sections and improving consistency.`
+keys:["wave"],
+name:"Wave",
+answer:"Wave gameplay requires precise diagonal movement. Good wave sections use readable corridors and consistent spacing."
 },
 {
-name: "Speed Portals",
-keys: ["speed portal", "speed portals", "speed"],
-answer: `SPEED PORTALS
-
-Speed Portals change the movement speed of the icon.
-
-They affect gameplay rhythm and obstacle spacing. Make sure transitions remain readable.`
+keys:["ship"],
+name:"Ship",
+answer:"Ship gameplay is based on controlling vertical movement. Vary corridor sizes carefully to create interesting difficulty."
 },
 {
-name: "Orbs",
-keys: ["orbs", "orb"],
-answer: `ORBS
-
-Orbs allow players to perform additional actions while jumping.
-
-Different orb types have different effects. Their placement and timing are important for readable gameplay.`
+keys:["cube"],
+name:"Cube",
+answer:"Cube gameplay uses jumps, orbs, pads, and timing. Syncing jumps with the music can make a section feel satisfying."
 },
 {
-name: "Portals",
-keys: ["portals", "portal"],
-answer: `PORTALS
-
-Portals can change gamemodes, gravity and speed.
-
-Make sure players can understand what happens after entering a portal.`
+keys:["robot"],
+name:"Robot",
+answer:"Robot gameplay allows variable jump heights. Use this to create interesting timing challenges."
 },
 {
-name: "Creator Points",
-keys: ["creator points"],
-answer: `CREATOR POINTS
-
-Creator Points are awarded to creators for certain rated levels.
-
-They are an important part of Geometry Dash creator progression.`
+keys:["spider"],
+name:"Spider",
+answer:"Spider gameplay switches between surfaces instantly. Clear transitions are important for readable gameplay."
 },
 {
-name: "Platformer",
-keys: ["platformer"],
-answer: `PLATFORMER MODE
-
-Platformer levels allow players to move freely rather than following traditional automatic scrolling gameplay.
-
-Good platformer design focuses on controls, level layout and clear objectives.`
+keys:["ball"],
+name:"Ball",
+answer:"Ball gameplay changes gravity when activated. Alternate gravity sections can create interesting patterns."
 },
 {
-name: "Spikes",
-keys: ["spikes", "spike"],
-answer: `SPIKES
-
-Spikes are basic Geometry Dash obstacles.
-
-Their placement affects timing, difficulty and gameplay readability.`
+keys:["ufo"],
+name:"UFO",
+answer:"UFO gameplay uses repeated taps to control jumps. Rhythm and spacing are important."
 },
 {
-name: "Color Channels",
-keys: ["color channel", "color channels"],
-answer: `COLOR CHANNELS
-
-Color Channels allow multiple objects to share a color.
-
-Changing a channel can update all connected objects at once.
-
-They are especially useful for large decorations and synchronized color effects.`
+keys:["swing"],
+name:"Swing",
+answer:"Swing gameplay changes direction with input. Keep the movement readable and make transitions feel fair."
 },
 {
-name: "Easing",
-keys: ["easing", "ease in", "ease out"],
-answer: `EASING
-
-Easing controls how an animation progresses over time.
-
-Examples include:
-• Ease In: Starts slowly.
-• Ease Out: Finishes slowly.
-• Ease In Out: Starts and finishes slowly.
-• Linear: Moves at a constant rate.
-
-Easing is useful for making animations feel more natural.`
+keys:["dual"],
+name:"Dual",
+answer:"Dual gameplay controls two players at once. Make sure both paths are understandable and balanced."
+},
+{
+keys:["music","song sync","sync"],
+name:"Music Sync",
+answer:"Sync objects, pulses, transitions, and gameplay actions with important beats in the song."
+},
+{
+keys:["demon difficulties","demon difficulty","easy demon","medium demon","hard demon","insane demon","extreme demon"],
+name:"Demon Difficulties",
+answer:"Geometry Dash Demon difficulties are Easy Demon, Medium Demon, Hard Demon, Insane Demon, and Extreme Demon."
+},
+{
+keys:["rating","rateworthy"],
+name:"Level Rating",
+answer:"A rateworthy level usually needs polished gameplay, strong decoration, originality, and overall consistency."
+},
+{
+keys:["feature","featured"],
+name:"Feature",
+answer:"A Featured level receives a higher creator rating than a standard rated level."
+},
+{
+keys:["epic"],
+name:"Epic",
+answer:"Epic is a higher level rating given to levels with particularly strong overall quality."
+},
+{
+keys:["legendary"],
+name:"Legendary",
+answer:"Legendary is a special high rating for exceptional levels."
+},
+{
+keys:["mythic"],
+name:"Mythic",
+answer:"Mythic is an extremely prestigious level rating."
+},
+{
+keys:["level ideas","ideas"],
+name:"Level Ideas",
+answer:"Try building a level around a clear theme, a strong song, and a visual identity. Make every section feel connected."
+},
+{
+keys:["editor"],
+name:"Level Editor",
+answer:"The Geometry Dash editor lets you build gameplay, decoration, triggers, and effects. Groups and color channels help organize complex levels."
+},
+{
+keys:["background"],
+name:"Background",
+answer:"A good background adds atmosphere without making gameplay difficult to see."
+},
+{
+keys:["block design","blocks"],
+name:"Block Design",
+answer:"Block design should match the level theme. Use consistent outlines, shading, and details."
+},
+{
+keys:["pointercrate"],
+name:"Pointercrate",
+answer:"Pointercrate is known for hosting the Geometry Dash Demon List and related rankings."
+},
+{
+keys:["demonlist","demon list"],
+name:"Demonlist",
+answer:"A Demonlist ranks difficult Geometry Dash levels based on its own rules and verification systems."
+},
+{
+keys:["verification","verify"],
+name:"Verification",
+answer:"Verification means completing a level to prove that it is possible. The verifier's completion is an important part of a level's release."
+},
+{
+keys:["practice mode","practice"],
+name:"Practice Mode",
+answer:"Practice Mode lets you place checkpoints and learn difficult sections of a level."
+},
+{
+keys:["speed portal","speed portals"],
+name:"Speed Portals",
+answer:"Speed portals change the player's speed. They can be used to create different gameplay rhythms."
+},
+{
+keys:["orbs"],
+name:"Orbs",
+answer:"Orbs are activated by player input and can change jumps or movement. Different orb colors have different effects."
+},
+{
+keys:["portals"],
+name:"Portals",
+answer:"Portals can change game mode, gravity, speed, size, and other gameplay properties."
+},
+{
+keys:["creator points"],
+name:"Creator Points",
+answer:"Creator Points are awarded to creators for eligible rated levels and other qualifying achievements."
+},
+{
+keys:["platformer"],
+name:"Platformer",
+answer:"Platformer mode allows free movement through a level rather than the classic automatic forward movement."
+},
+{
+keys:["spikes"],
+name:"Spikes",
+answer:"Spikes are basic hazards. Their placement should be fair and clearly visible."
+},
+{
+keys:["color channels","channels"],
+name:"Color Channels",
+answer:"Color channels let you control colors across multiple objects. They make it easier to create consistent palettes and animated color effects."
+},
+{
+keys:["easing"],
+name:"Easing",
+answer:"Easing controls how an animation changes speed over time. Examples include Ease In, Ease Out, and Ease In Out."
 }
 ];
 
-const questionTemplates = [
-"What is {topic}?",
-"Can you explain {topic}?",
-"How does {topic} work?",
-"Tell me about {topic}.",
-"How can I improve {topic}?",
-"What should I know about {topic}?",
-"Do you have tips for {topic}?",
-"Is {topic} important?",
-"How do I use {topic}?",
-"Give me advice about {topic}."
-];
+function normalize(text) {
+    return text.toLowerCase()
+        .replace(/[’']/g, "")
+        .replace(/[^a-z0-9\s-]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+}
 
-const database = [];
-
-topics.forEach(topic => {
-    questionTemplates.forEach(template => {
-        database.push({
-            question: template.replaceAll("{topic}", topic.name),
-            answer: topic.answer,
-            topic: topic.name
-        });
-    });
-});
+function addMessage(text, sender) {
+    const message = document.createElement("div");
+    message.className = sender === "user" ? "user-message" : "bot-message";
+    message.textContent = text;
+    messages.appendChild(message);
+    messages.scrollTop = messages.scrollHeight;
+}
 
 function findTopic(text) {
-    const lower = text.toLowerCase();
+    const clean = normalize(text);
 
-    const sortedTopics = [...topics].sort((a, b) => {
-        const aMatch = Math.max(...a.keys.map(k => k.length));
-        const bMatch = Math.max(...b.keys.map(k => k.length));
-        return bMatch - aMatch;
-    });
-
-    return sortedTopics.find(topic =>
-        topic.keys.some(key => lower.includes(key))
-    ) || null;
+    return topics
+        .flatMap(topic => topic.keys.map(key => ({topic, key})))
+        .sort((a, b) => b.key.length - a.key.length)
+        .find(item => {
+            const escaped = item.key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+            return new RegExp("(^|\\s)" + escaped + "($|\\s)").test(clean);
+        })?.topic;
 }
 
 function getAnswer(text) {
-    const lower = text.toLowerCase().trim();
-    const clean = lower.replace(/[.!? ]/g, "");
+    const clean = normalize(text);
 
-    if (/^(hi|hello|hey|hiya|sup)$/.test(clean)) {
-        return "Hi! I'm JapkoAI, your Geometry Dash assistant! 🍎";
+    if (slang[clean]) {
+        return slang[clean];
     }
 
-    if (/^(whoareyou|whomadeyou|whatisyourname)$/.test(clean)) {
-        return "I'm JapkoAI, a Geometry Dash assistant created by JapkoTeam! 🍎";
+    for (const [word, answer] of Object.entries(slang)) {
+        if (word.length > 1 && new RegExp("(^|\\s)" + word + "($|\\s)").test(clean)) {
+            return answer;
+        }
+    }
+
+    if (/^(hi|hello|hey|yo|sup)$/.test(clean)) {
+        return "Hey! Welcome to JapkoAI. What do you need help with? ✨";
+    }
+
+    if (/^(thanks|thank you|thx)$/.test(clean)) {
+        return "You're welcome! Happy creating! ✨";
+    }
+
+    if (/^(bye|goodbye|cya)$/.test(clean)) {
+        return "See you later! Keep creating! 👋";
     }
 
     if (/^(yes|yeah|yep|sure|okay|ok)$/.test(clean)) {
-        if (lastTopic) {
-            return "Great! Let's continue with " + lastTopic.name + ". " + lastAnswer;
-        }
-        return "Got it! What would you like to discuss about Geometry Dash?";
+        return "Got it! Tell me a little more so I can help.";
     }
 
     if (/^(no|nope|nah)$/.test(clean)) {
-        if (lastTopic) {
-            return "No problem! We can move on from " + lastTopic.name + ". What else would you like to learn about?";
-        }
-        return "Understood! What would you like to talk about?";
+        return "No problem. What would you like to change?";
     }
 
-    if (lower.includes("thank")) {
-        return "You're welcome! Happy building! 🍎";
+    if (clean.includes("who are you")) {
+        return "I'm JapkoAI, a Geometry Dash assistant made for level creators. 🎮";
     }
 
-    if (lower.includes("more") && lastTopic) {
-        return "Here is the explanation again:\n\n" + lastAnswer + "\n\nTry asking about a specific setting for more information.";
+    if (clean.includes("what can you do") || clean.includes("help")) {
+        return "I can explain Geometry Dash triggers, gameplay, decoration, level building, and Demonlist topics. Ask me about a specific subject!";
     }
 
-    if (lower.includes("repeat") && lastTopic) {
-        return lastAnswer;
+    if (clean.includes("how are you")) {
+        return "I'm running perfectly. Ready to help with Geometry Dash! 🤖";
     }
 
-    const topic = findTopic(text);
+    const topic = findTopic(clean);
 
     if (topic) {
         lastTopic = topic;
-        lastQuestion = text;
-        lastAnswer = topic.answer;
         return topic.answer;
     }
 
-    if (lower.includes("help")) {
-        return "I can help with Geometry Dash decoration, gameplay, triggers, gamemodes, music, demons, level ratings and editor tools. What would you like to learn?";
+    if (lastTopic) {
+        return "Are you asking about " + lastTopic.name + "? Give me a little more detail.";
     }
 
-    if (lower.includes("what can you do")) {
-        return "I can explain Geometry Dash mechanics, give level-building tips and help you understand triggers, gameplay and decoration.";
-    }
-
-    return "I don't have a detailed answer for that yet. Try asking me about a Geometry Dash topic such as Move Trigger, Rotate Trigger, Alpha Trigger, Stop Trigger, Color Trigger or Pulse Trigger.";
+    return "I don't have a clear answer for that yet. Try asking about a Geometry Dash trigger, gameplay, decoration, or level building.";
 }
 
-function addMessage(text, type) {
-    const message = document.createElement("div");
-    message.className = "message " + type;
-    message.textContent = text;
-    messages.appendChild(message);
+function sendMessage() {
+    const text = input.value.trim();
 
-    window.scrollTo({
-        top: document.body.scrollHeight,
-        behavior: "smooth"
-    });
+    if (!text) return;
+
+    if (welcome) {
+        welcome.style.display = "none";
+    }
+
+    addMessage(text, "user");
+    input.value = "";
+
+    const answer = getAnswer(text);
+
+    setTimeout(() => {
+        addMessage(answer, "bot");
+    }, 250);
 }
 
 function useSuggestion(text) {
@@ -823,39 +481,19 @@ function useSuggestion(text) {
     sendMessage();
 }
 
-function sendMessage() {
-    const text = input.value.trim();
-
-    if (!text || sendButton.disabled) return;
-
-    welcome.style.display = "none";
-    addMessage(text, "user");
-
-    input.value = "";
-    input.style.height = "auto";
-    sendButton.disabled = true;
-
-    setTimeout(() => {
-        const answer = getAnswer(text);
-        addMessage(answer, "ai");
-
-        sendButton.disabled = false;
-        input.focus();
-    }, 350);
+if (sendButton) {
+    sendButton.addEventListener("click", sendMessage);
 }
 
-input.addEventListener("keydown", event => {
-    if (event.key === "Enter" && !event.shiftKey) {
-        event.preventDefault();
-        sendMessage();
-    }
-});
-
-input.addEventListener("input", () => {
-    input.style.height = "auto";
-    input.style.height = Math.min(input.scrollHeight, 120) + "px";
-});
+if (input) {
+    input.addEventListener("keydown", event => {
+        if (event.key === "Enter" && !event.shiftKey) {
+            event.preventDefault();
+            sendMessage();
+        }
+    });
+}
 
 console.log("JapkoAI loaded!");
-console.log("Question variations:", database.length);
 console.log("Topics:", topics.length);
+console.log("Slang responses:", Object.keys(slang).length);
