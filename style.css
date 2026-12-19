@@ -339,3 +339,83 @@ button, textarea {
         padding: 12px 12px 16px;
     }
 }
+
+
+#app {
+    width: min(900px, 94%);
+    margin: 35px auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.japko-heading {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.japko-heading h1 {
+    color: #ed2639;
+    font-size: 38px;
+    text-shadow: 0 0 15px #ed263966;
+}
+
+.japko-heading p,
+.japko-intro,
+.japko-note {
+    color: #999;
+    text-align: center;
+}
+
+.japko-button {
+    width: 100%;
+    padding: 17px;
+    border: 1px solid #383838;
+    border-radius: 12px;
+    background: #191919;
+    color: white;
+    font-size: 15px;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: .2s;
+}
+
+.japko-button:hover {
+    border-color: #ed2639;
+    background: #251719;
+    box-shadow: 0 0 12px #ed263933;
+    transform: translateY(-2px);
+}
+
+.japko-arrow {
+    color: #ed2639;
+    font-size: 23px;
+}
+
+.japko-section,
+.japko-result {
+    background: #191919;
+    border: 1px solid #383838;
+    border-radius: 12px;
+    padding: 20px;
+    color: #ddd;
+}
+
+.japko-section h3,
+.japko-result h2 {
+    color: #ed2639;
+    margin-top: 0;
+}
+
+.japko-section li {
+    margin: 10px 0;
+    line-height: 1.6;
+}
+
+.japko-section p,
+.japko-result p {
+    line-height: 1.7;
+}
