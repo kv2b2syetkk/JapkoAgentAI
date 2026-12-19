@@ -5,95 +5,300 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>JapkoAI</title>
+    <meta name="theme-color" content="#101010">
+    <meta name="description" content="JapkoAI - Geometry Dash Assistant">
 
-    <link rel="stylesheet" href="style.css">
+    <title>JAPKOAI - Geometry Dash Assistant</title>
+
     <link href="https://fonts.cdnfonts.com/css/pusab" rel="stylesheet">
+
+    <style>
+        :root {
+            --red: #ed2639;
+            --dark: #101010;
+            --panel: #191919;
+            --border: #383838;
+            --text: #ffffff;
+            --muted: #999999;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            background:
+                radial-gradient(
+                    ellipse at top,
+                    #301116 0%,
+                    #101010 48%
+                );
+            color: var(--text);
+            font-family: Arial, sans-serif;
+        }
+
+        header {
+            width: 100%;
+            padding: 18px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(15, 15, 15, 0.94);
+            border-bottom: 1px solid #292929;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            backdrop-filter: blur(10px);
+        }
+
+        .logo {
+            font-family: 'Pusab', sans-serif;
+            font-size: 25px;
+            color: var(--red);
+            text-shadow: 0 0 12px #ed263966;
+            letter-spacing: 1px;
+        }
+
+        .status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #bdbdbd;
+            font-size: 11px;
+            letter-spacing: 1px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: #35d477;
+            border-radius: 50%;
+            box-shadow: 0 0 8px #35d477;
+        }
+
+        main {
+            width: min(950px, 94%);
+            margin: 0 auto;
+            padding: 45px 0 60px;
+        }
+
+        .hero {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .hero h1 {
+            font-family: 'Pusab', sans-serif;
+            font-size: clamp(35px, 8vw, 65px);
+            color: var(--red);
+            text-shadow:
+                0 0 10px #ed263955,
+                0 0 25px #ed263933;
+            margin-bottom: 12px;
+        }
+
+        .hero p {
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .hero-line {
+            width: 100px;
+            height: 3px;
+            background: var(--red);
+            box-shadow: 0 0 12px var(--red);
+            margin: 22px auto 0;
+            border-radius: 10px;
+        }
+
+        #app {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .japko-heading {
+            text-align: center;
+            margin-bottom: 12px;
+        }
+
+        .japko-heading h1 {
+            font-family: 'Pusab', sans-serif;
+            color: var(--red);
+            font-size: clamp(23px, 5vw, 32px);
+            text-shadow: 0 0 12px #ed263944;
+            margin-bottom: 8px;
+        }
+
+        .japko-heading p {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .japko-intro {
+            text-align: center;
+            color: #dddddd;
+            font-size: 15px;
+            margin: 5px 0 12px;
+        }
+
+        .japko-button {
+            width: 100%;
+            min-height: 58px;
+            padding: 16px 19px;
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            background: var(--panel);
+            color: white;
+            font-size: 14px;
+            font-weight: bold;
+            text-align: left;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            transition: .2s ease;
+        }
+
+        .japko-button:hover {
+            border-color: var(--red);
+            background: #251719;
+            box-shadow: 0 0 13px #ed263933;
+            transform: translateY(-2px);
+        }
+
+        .japko-button:active {
+            transform: scale(.985);
+        }
+
+        .japko-arrow {
+            color: var(--red);
+            font-size: 24px;
+            flex-shrink: 0;
+        }
+
+        .japko-section,
+        .japko-result {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 21px;
+            color: #dddddd;
+            line-height: 1.7;
+        }
+
+        .japko-section h3,
+        .japko-result h2 {
+            font-family: 'Pusab', sans-serif;
+            color: var(--red);
+            font-size: 15px;
+            margin-bottom: 12px;
+        }
+
+        .japko-section p,
+        .japko-result p {
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+        .japko-section ul {
+            padding-left: 20px;
+        }
+
+        .japko-section li {
+            padding-left: 3px;
+            margin: 9px 0;
+            font-size: 14px;
+        }
+
+        .japko-note {
+            text-align: center;
+            color: #777;
+            font-size: 11px;
+            margin-top: 15px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px 10px;
+            border-top: 1px solid #292929;
+            color: #777;
+            font-size: 11px;
+            letter-spacing: .5px;
+        }
+
+        footer span {
+            color: var(--red);
+        }
+
+        @media (max-width: 600px) {
+            header {
+                padding: 15px 5%;
+            }
+
+            .logo {
+                font-size: 20px;
+            }
+
+            main {
+                padding-top: 30px;
+            }
+
+            .japko-button {
+                min-height: 54px;
+                padding: 14px;
+                font-size: 13px;
+            }
+
+            .japko-section,
+            .japko-result {
+                padding: 16px;
+            }
+        }
+    </style>
 </head>
 
 <body>
 
-    <div class="app">
+    <header>
+        <div class="logo">JAPKOAI</div>
 
-        <header class="topbar">
-            <div class="logo">
-                <span class="logo-icon">🍎</span>
-                <span>JAPKO<span class="red">AI</span></span>
-            </div>
+        <div class="status">
+            <div class="status-dot"></div>
+            ONLINE
+        </div>
+    </header>
 
-            <div class="status">
-                <span class="status-dot"></span>
-                ONLINE
-            </div>
-        </header>
+    <main>
 
-        <main class="main">
+        <section class="hero">
+            <h1>JAPKOAI</h1>
 
-            <section class="welcome" id="welcome">
-                <div class="welcome-icon">🍎</div>
-
-                <h1>JAPKO<span class="red">AI</span></h1>
-
-                <p class="subtitle">
-                    YOUR GEOMETRY DASH ASSISTANT
-                </p>
-
-                <p class="description">
-                    Welcome to JapkoAI! Ask me anything about
-                    Geometry Dash, level building, decoration
-                    and gameplay.
-                </p>
-
-                <div class="suggestions">
-                    <button onclick="useSuggestion('Give me a level idea')">
-                        💡 Level ideas
-                    </button>
-
-                    <button onclick="useSuggestion('How do I make good decoration?')">
-                        🎨 Decoration
-                    </button>
-
-                    <button onclick="useSuggestion('Explain Geometry Dash triggers')">
-                        ⚙️ Triggers
-                    </button>
-
-                    <button onclick="useSuggestion('How do I improve gameplay?')">
-                        🎮 Gameplay
-                    </button>
-                </div>
-            </section>
-
-            <section class="chat" id="chat">
-                <div class="messages" id="messages"></div>
-            </section>
-
-        </main>
-
-        <footer class="input-area">
-
-            <div class="input-box">
-                <textarea
-                    id="userInput"
-                    placeholder="Ask JapkoAI anything..."
-                    rows="1"
-                ></textarea>
-
-                <button
-                    id="sendButton"
-                    onclick="sendMessage()"
-                    aria-label="Send message"
-                >
-                    ➤
-                </button>
-            </div>
-
-            <p class="footer-text">
-                JAPKOAI • CREATED BY JAPKOTEAM
+            <p>
+                Your Geometry Dash assistant.
+                Learn, create and improve.
             </p>
 
-        </footer>
+            <div class="hero-line"></div>
+        </section>
 
-    </div>
+        <div id="app">
+            <p style="text-align:center;color:#999">
+                Loading JapkoAI...
+            </p>
+        </div>
+
+    </main>
+
+    <footer>
+        JAPKOAI <span>•</span> GEOMETRY DASH ASSISTANT
+    </footer>
 
     <script src="script.js"></script>
 
